@@ -1,41 +1,48 @@
 @echo off
+REM VarsityGo Flutter - Run on Chrome
+REM Default: Release mode (stable, no debugger issues)
+REM Usage: flutter-chrome.bat [mode] [port]
+REM   flutter-chrome.bat              (release mode, port 8080)
+REM   flutter-chrome.bat debug        (debug mode with workaround)
+REM   flutter-chrome.bat 9000         (release mode, port 9000)
+
 setlocal enabledelayedexpansion
 
-echo.
-echo ========================================
-echo Launching VarsityGo Flutter on Chrome
-echo ========================================
-echo.
-
-cd /d "%~dp0varsitygo_app"
-
-if not exist pubspec.yaml (
-    echo ERROR: Could not find pubspec.yaml
-    pause
-    exit /b 1
-)
-
-set PORT=8080
 set MODE=release
+set PORT=8080
 
 if not "%1"=="" (
-    if "%1"=="debug" (
+    if /i "%1"=="debug" (
         set MODE=debug
-    ) else if "%1"=="profile" (
+    ) else if /i "%1"=="profile" (
         set MODE=profile
     ) else (
         set PORT=%1
     )
 )
 
-echo Running in %MODE% mode on port %PORT%...
+if not "%2"=="" (
+    set PORT=%2
+)
+
+echo.
+echo ========================================
+echo 🚀 Running Flutter on Chrome
+echo Mode: %MODE%
+echo Port: %PORT%
+echo ========================================
 echo.
 
-if "%MODE%"=="debug" (
+cd /d "%~dp0"
+
+if /i "%MODE%"=="debug" (
+    echo Running in DEBUG mode...
     flutter run -d chrome --web-port=%PORT% --no-fast-start
-) else if "%MODE%"=="profile" (
+) else if /i "%MODE%"=="profile" (
+    echo Running in PROFILE mode...
     flutter run -d chrome --web-port=%PORT% --profile
 ) else (
+    echo Running in RELEASE mode (recommended)...
     flutter run -d chrome --web-port=%PORT% --release
 )
 
